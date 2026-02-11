@@ -1,0 +1,155 @@
+--==================================================
+-- THÔNG BÁO HỆ THỐNG
+--==================================================
+print("--------------------------------------------------")
+warn("GEMINI DEOBFUSCATOR SẴN SÀNG...")
+warn("Đang đợi script LuaObfuscator thực thi...")
+print("--------------------------------------------------")
+
+--==================================================
+-- HOOK LOADSTRING (GIỮ NGUYÊN)
+--==================================================
+local oldLoadstring
+oldLoadstring = hookfunction(loadstring, function(source)
+    print("=== [ĐÃ TÌM THẤY MÃ NGUỒN THẬT] ===")
+    print(source)
+    warn("--------------------------------------------------")
+
+    if setclipboard then
+        setclipboard(source)
+        warn("✅ ĐÃ COPY CODE VÀO CLIPBOARD")
+    end
+
+    if writefile then
+        writefile("sourcebonngu.lua", "-- Dumped by Gemini\n\n" .. source)
+        print("✅ Đã lưu file: LuaObfuscator_Dump.lua")
+    end
+
+    return oldLoadstring(source)
+end)
+
+--==================================================
+-- SERVICES
+--==================================================
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+--==================================================
+-- UI
+--==================================================
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "GeminiDeobUI"
+gui.ResetOnSpawn = false
+
+-- Main (NHỎ LẠI)
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 420, 0, 260)
+main.Position = UDim2.new(0.5, -210, 0.5, -130)
+main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,12)
+
+-- Viền RGB
+local stroke = Instance.new("UIStroke", main)
+stroke.Thickness = 3
+stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+stroke.LineJoinMode = Enum.LineJoinMode.Round
+
+-- Title
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1, 0, 0, 32)
+title.BackgroundTransparency = 1
+title.Text = "GEMINI DEOBFUSCATOR"
+title.TextColor3 = Color3.fromRGB(0,255,180)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 15
+
+-- TextBox
+local box = Instance.new("TextBox", main)
+box.Position = UDim2.new(0, 10, 0, 40)
+box.Size = UDim2.new(1, -20, 1, -95)
+box.BackgroundColor3 = Color3.fromRGB(15,15,15)
+box.TextColor3 = Color3.new(1,1,1)
+box.MultiLine = true
+box.ClearTextOnFocus = false
+box.TextXAlignment = Enum.TextXAlignment.Left
+box.TextYAlignment = Enum.TextYAlignment.Top
+box.Font = Enum.Font.Code
+box.TextSize = 13
+box.PlaceholderText = "Dán script obfuscate vô đây..."
+
+Instance.new("UICorner", box).CornerRadius = UDim.new(0,8)
+Instance.new("UIPadding", box).PaddingLeft = UDim.new(0,6)
+
+-- Execute Button
+local btn = Instance.new("TextButton", main)
+btn.Size = UDim2.new(1, -20, 0, 34)
+btn.Position = UDim2.new(0, 10, 1, -44)
+btn.Text = "EXECUTE"
+btn.Font = Enum.Font.GothamBold
+btn.TextSize = 14
+btn.TextColor3 = Color3.new(1,1,1)
+btn.BackgroundColor3 = Color3.fromRGB(0,170,120)
+btn.BorderSizePixel = 0
+
+Instance.new("UICorner", btn).CornerRadius = UDim.new(0,8)
+
+btn.MouseButton1Click:Connect(function()
+    if box.Text == "" then return end
+    local f, err = loadstring(box.Text)
+    if f then f() else warn(err) end
+end)
+
+--==================================================
+-- 🔲 NÚT VUÔNG BẬT / TẮT (GÓC PHẢI)
+--==================================================
+local toggle = Instance.new("TextButton", gui)
+toggle.Size = UDim2.new(0, 36, 0, 36)
+toggle.Position = UDim2.new(1, -46, 0, 10)
+toggle.BackgroundColor3 = Color3.fromRGB(30,30,30)
+toggle.Text = "≡"
+toggle.Font = Enum.Font.GothamBold
+toggle.TextSize = 18
+toggle.TextColor3 = Color3.new(1,1,1)
+toggle.BorderSizePixel = 0
+toggle.Active = true
+toggle.Draggable = true
+
+Instance.new("UICorner", toggle).CornerRadius = UDim.new(0,6)
+
+local toggleStroke = Instance.new("UIStroke", toggle)
+toggleStroke.Thickness = 2
+
+local uiVisible = true
+toggle.MouseButton1Click:Connect(function()
+    uiVisible = not uiVisible
+    main.Visible = uiVisible
+end)
+
+--==================================================
+-- ⌨️ TOGGLE BẰNG PHÍM
+--==================================================
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.RightControl then
+        uiVisible = not uiVisible
+        main.Visible = uiVisible
+    end
+end)
+
+--==================================================
+-- 🌈 RGB VIỀN
+--==================================================
+local hue = 0
+RunService.RenderStepped:Connect(function(dt)
+    hue = (hue + dt * 0.25) % 1
+    local c = Color3.fromHSV(hue,1,1)
+    stroke.Color = c
+    toggleStroke.Color = c
+end)
